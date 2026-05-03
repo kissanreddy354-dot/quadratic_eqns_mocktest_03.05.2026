@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Quadratic Equations mock test 03.05.2026</title>
+
+<style>
+body{font-family:Arial;background:#f2f2f2;text-align:center;}
+#box{width:900px;margin:auto;background:white;padding:20px;border-radius:10px;}
+.option{display:block;margin:8px;text-align:left;}
+#timer{font-size:20px;color:red;font-weight:bold;}
+button{padding:10px 20px;margin:10px;}
+</style>
+
+<script>
+
+// ✅ REGISTERED STUDENTS ONLY
+const allowedRegs = [
+"2303732710622024","2303732714922002","2303732722521016",
+"2303732714921022","2303732714921040","2303732710622016",
+"2303732714921015","2303732714922013","2303732714921011",
+"2303732710422021","2303732710422003","0000732722106016",
+"2303732710422014","0000732724149036","2303732710422008",
+"2303732710622026","2303732710622008","2303732712122014"
+];
+
+// ✅ DAILY RESET SYSTEM
+const TODAY = new Date().toISOString().split('T')[0];
+
+window.onload = function(){
+
+    // check saved reset date
+    let savedDate = localStorage.getItem("attempt_reset_date");
+
+    // if new day → clear all attempts
+    if(savedDate !== TODAY){
+
+        Object.keys(localStorage).forEach(key=>{
+            if(key.startsWith("attempt_")){
+                localStorage.removeItem(key);
+            }
+        });
+
+        localStorage.setItem("attempt_reset_date", TODAY);
+    }
+};
+
+// API
+const API="https://script.google.com/macros/s/AKfycbz5tC-Lmb00TgTP_MXC_qKiDGNvqNQfv-BCloN8ckbrPzYJqwyEFY4sVBBTSoLX23-1/exec";
+
+// TIMER
+let timeLeft=2400;
+
+let questions=[];
+let answers={};
+let current=0;
+let regNumber="";
+let timerInterval;
+let violation=false;
+
+// QUESTIONS (UNCHANGED)
+let allQuestions = [ 
+  {
+    "q": "I. 21/√x + 11/√x = 7√x  II. 2y² - 11y + 12 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 143x² + 43x - 66 = 0  II. 33y² - 40y + 12 = 0",
+    "options": [
+      "if x = y or relationship between x and y can't be established",
+      "if x < y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x > y"
+    ],
+    "answer": "if x ≤ y"
+  },
+  {
+    "q": "I. 72x² - 101x + 35 = 0  II. 45y² - 62y + 21 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x = y or relationship between x and y can't be established",
+      "if x ≥ y",
+      "if x < y"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. 22x² + 6√11x - 8 = 0  II. 3y² + 14y - 5 = 0",
+    "options": [
+      "if x = y or relationship between x and y can't be established",
+      "if x > y",
+      "if x ≤ y",
+      "if x < y",
+      "if x ≥ y"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. 56x² + 15x - 56 = 0  II. 7y² - 34y - 48 = 0",
+    "options": [
+      "if x < y",
+      "if x = y or relationship between x and y can't be established",
+      "if x > y",
+      "if x ≥ y",
+      "if x ≤ y"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. 45x² + 17√15x + 24 = 0  II. y² + 7y + 12 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 4/√x + 6/√x = 5√x  II. y² + √256 = √625",
+    "options": [
+      "if x > y",
+      "if x < y",
+      "if x ≤ y",
+      "if x = y or relationship between x and y can't be established",
+      "if x ≥ y"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. 117x² + 128x + 35 = 0  II. 39y² - 31y - 28 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x ≤ y"
+  },
+  {
+    "q": "I. 36x² + 55x + 21 = 0  II. 132y² - 17y - 30 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x < y",
+      "if x ≥ y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x < y"
+  },
+  {
+    "q": "I. 12x² - 29x + 15 = 0  II. 54y² - 20√3y + 33 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x = y or relationship between x and y can't be established",
+      "if x < y"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. x⁵ - 41x³ + 400x = 0  II. y² - 14y + 30 = -18",
+    "options": [
+      "if x > y",
+      "if x < y",
+      "if x ≥ y",
+      "if x ≤ y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x < y"
+  },
+  {
+    "q": "I. x² - 3 = 2x  II. y² + 5y + 6 = 0",
+    "options": [
+      "if x > y",
+      "if x < y",
+      "if x ≥ y",
+      "if x ≤ y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 4x³ + 24x² - 64x = 0  II. 3y² + 39y + 126 = 0",
+    "options": [
+      "if x > y",
+      "if x < y",
+      "if x ≥ y",
+      "if x ≤ y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. x² - 25x + 114 = 0  II. y² - 10y + 24 = 0",
+    "options": [
+      "if x > y",
+      "if x < y",
+      "if x ≥ y",
+      "if x ≤ y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x ≥ y"
+  },
+  {
+    "q": "I. 48x² - 24x + 3 = 0  II. 55y² + 53y + 12 = 0",
+    "options": [
+      "if x > y",
+      "if x < y",
+      "if x ≥ y",
+      "if x ≤ y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 45x² + 17√15x + 24 = 0  II. y² + 7y + 12 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 4/√x + 6/√x = 5√x  II. y² + √256 = √625",
+    "options": [
+      "if x > y",
+      "if x < y",
+      "if x ≤ y",
+      "if x = y or relationship between x and y can't be established",
+      "if x ≥ y"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. x² - 7√3x + 36 = 0  II. y² - 11√3y + 84 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x ≤ y"
+  },
+  {
+    "q": "I. x² = 361  II. y³ = 7269 + 731",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x < y",
+      "if x ≥ y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. x² + 5x + 6 = 0  II. y² - 4y - 12 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x = y or relationship between x and y can't be established",
+      "if x < y"
+    ],
+    "answer": "if x ≤ y"
+  },
+  {
+    "q": "I. 25x² - 90x + 72 = 0  II. y² + 26y + 168 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 20x² - 108x + 144 = 0  II. 8y² + 18y + 4 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 3x² - 8x - 16 = 0  II. 3y² - 19y + 28 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. 3x² - 5x - 12 = 0  II. 2y² + 15y + 25 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 2x² + 5x + 2 = 0  II. 6y² + 69y + 198 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 20x² + 93x + 99 = 0  II. 16y² - 25 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x < y"
+  },
+  {
+    "q": "I. 12x² - 4x - 5 = 0  II. 8y² - 4y - 4 = 0",
+    "options": [
+      "if x > y",
+      "if x < y",
+      "if x = y",
+      "if x ≥ y",
+      "if x ≤ y or no relationship can be established between x and y"
+    ],
+    "answer": "if x ≤ y or no relationship can be established between x and y"
+  },
+  {
+    "q": "I. x² - 52x + 667 = 0  II. y² - 60y + 899 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x ≤ y"
+  },
+  {
+    "q": "I. 2x + 3y = 77  II. 3x + 5y = 124",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x < y"
+  },
+  {
+    "q": "I. 3x² - (6 + √8)x + 2√8 = 0  II. 10y² - (15 + 2√6)y + 3√6 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. 5x² + 11x - 12 = 0  II. 4y² - 13y - 12 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. 3x² + 19x + 30 = 0  II. 3y² - 20y - 32 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x < y"
+  },
+  {
+    "q": "I. x² - 4√7x + 21 = 0  II. 2y² - 8√5y - 50 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. x² - 52x + 667 = 0  II. y² + 8y - 33 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. x² - 13√2x + 60 = 0  II. y² + 3√5y - 20 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 10x² - 69x + 108 = 0  II. 6y² - 47y + 77 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. 5x² - 34x + 24 = 0  II. 4y² - 13y + 9 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x ≤ y or no relationship can be established between x and y"
+    ],
+    "answer": "if x ≤ y or no relationship can be established between x and y"
+  },
+  {
+    "q": "I. 36x² - 196x - 11 = 0  II. 4y² - 19y + 12 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. 6x² + 25x + 21 = 0  II. 5y² - 176y - 333 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. x² = 5476  II. y³ = 405224",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x ≤ y"
+  },
+  {
+    "q": "I. 25x² - 90x + 72 = 0  II. y² + 26y + 168 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 20x² - 108x + 144 = 0  II. 8y² + 18y + 4 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 3x² - 8x - 16 = 0  II. 3y² - 19y + 28 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  },
+  {
+    "q": "I. 3x² - 5x - 12 = 0  II. 2y² + 15y + 25 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 2x² + 5x + 2 = 0  II. 6y² + 69y + 198 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x > y"
+  },
+  {
+    "q": "I. 20x² + 93x + 99 = 0  II. 16y² - 25 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x < y"
+  },
+  {
+    "q": "I. 12x² - 4x - 5 = 0  II. 8y² - 4y - 4 = 0",
+    "options": [
+      "if x > y",
+      "if x < y",
+      "if x = y",
+      "if x ≥ y",
+      "if x ≤ y or no relationship can be established between x and y"
+    ],
+    "answer": "if x ≤ y or no relationship can be established between x and y"
+  },
+  {
+    "q": "I. x² - 52x + 667 = 0  II. y² - 60y + 899 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x ≤ y"
+  },
+  {
+    "q": "I. 2x + 3y = 77  II. 3x + 5y = 124",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x < y"
+  },
+  {
+    "q": "I. 3x² - (6 + √8)x + 2√8 = 0  II. 10y² - (15 + 2√6)y + 3√6 = 0",
+    "options": [
+      "if x > y",
+      "if x ≤ y",
+      "if x ≥ y",
+      "if x < y",
+      "if x = y or relationship between x and y can't be established"
+    ],
+    "answer": "if x = y or relationship between x and y can't be established"
+  }
+];
+
+// START TEST
+function startTest(){
+
+let reg=document.getElementById("reg").value.trim();
+
+// ❌ ONLY ALLOWED REGISTER NUMBERS
+if(!allowedRegs.includes(reg)){
+alert("You are not allowed to attend this test");
+return;
+}
+
+// GET INDIVIDUAL ATTEMPTS
+let attempts = parseInt(localStorage.getItem("attempt_"+reg) || "0");
+
+// ❌ MAXIMUM 5 ATTEMPTS PER STUDENT
+if(attempts >= 5){
+alert("Maximum 5 attempts reached for this register number");
+return;
+}
+
+regNumber=reg;
+
+// ✅ INCREMENT ATTEMPT
+attempts++;
+localStorage.setItem("attempt_"+reg, attempts);
+
+// OPTIONAL DISPLAY
+console.log("Attempt Number:", attempts);
+
+beginExam();
+}
+
+// BEGIN
+function beginExam(){
+
+questions = shuffle(allQuestions);
+
+document.getElementById("login").style.display="none";
+document.getElementById("test").style.display="block";
+
+enableAntiCheat();
+startTimer();
+loadQuestion();
+}
+
+// SHUFFLE
+function shuffle(arr){
+let a=[...arr];
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
+}
+
+// TIMER
+function startTimer(){
+timerInterval=setInterval(()=>{
+timeLeft--;
+
+let min=Math.floor(timeLeft/60);
+let sec=timeLeft%60;
+
+document.getElementById("timer").innerText =
+"Time Left: "+min+"m "+sec+"s";
+
+if(timeLeft<=0){
+submitTest();
+}
+},1000);
+}
+
+// LOAD QUESTION
+function loadQuestion(){
+
+let q=questions[current];
+
+let html="<h3>Question "+(current+1)+" / "+questions.length+"</h3>";
+html+="<p>"+q.q+"</p>";
+
+q.options.forEach(o=>{
+html+=`
+<label class="option">
+<input type="radio" name="opt" value="${o}"> ${o}
+</label>`;
+});
+
+document.getElementById("question").innerHTML=html;
+
+// restore
+if(answers[current]){
+document.querySelectorAll('input[name="opt"]').forEach(r=>{
+if(r.value===answers[current]) r.checked=true;
+});
+}
+}
+
+// NEXT
+function next(){
+
+let opt=document.querySelector('input[name="opt"]:checked');
+
+if(!opt){
+alert("Select answer");
+return;
+}
+
+answers[current]=opt.value;
+current++;
+
+if(current>=questions.length){
+submitTest();
+return;
+}
+
+loadQuestion();
+}
+
+// SCORE
+function calculateScore(){
+
+let score=0;
+
+questions.forEach((q,i)=>{
+if(answers[i]){
+if(answers[i]===q.answer){
+score+=1;
+}else{
+score-=0.25;
+}
+}
+});
+
+return score.toFixed(2);
+}
+
+// ANTI CHEAT
+function enableAntiCheat(){
+
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){
+violation=true;
+alert("Tab switch detected!");
+submitTest();
+}
+});
+
+document.addEventListener("copy",e=>e.preventDefault());
+document.addEventListener("paste",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+setInterval(()=>{
+if(window.outerWidth - window.innerWidth > 150){
+violation=true;
+submitTest();
+}
+},1000);
+
+}
+
+// SUBMIT
+function submitTest(){
+
+clearInterval(timerInterval);
+
+let score=calculateScore();
+
+document.body.innerHTML="<h2>Submitting...</h2>";
+
+if(API){
+fetch(API,{
+method:"POST",
+body:JSON.stringify({
+register:regNumber,
+score:score,
+violation:violation,
+answers:JSON.stringify(answers)
+})
+});
+}
+
+setTimeout(()=>{
+document.body.innerHTML=
+"<h2>Submitted</h2><h3>Score: "+score+"</h3>";
+},1000);
+}
+
+</script>
+
+</head>
+
+<body>
+
+<div id="box">
+
+<div id="login">
+<h2>Enter Register Number</h2>
+<input type="text" id="reg" placeholder="Register Number">
+<br><br>
+<button onclick="startTest()">Start Test</button>
+</div>
+
+<div id="test" style="display:none;">
+<div id="timer"></div>
+<div id="question"></div>
+<br>
+<button onclick="next()">Next</button>
+</div>
+
+</div>
+
+</body>
+</html>
